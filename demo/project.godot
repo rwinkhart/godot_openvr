@@ -51,6 +51,10 @@ vulkan/rendering/back_end=1
 xr/enabled=true
 quality/filters/msaa=1
 environment/default_environment="res://default_env.tres"
+rendering_device/vulkan/extra_device_extensions.linux=PackedStringArray("VK_KHR_external_memory_fd", "VK_KHR_external_semaphore_fd", "VK_KHR_external_memory", "VK_KHR_external_semaphore", "VK_KHR_timeline_semaphore", "VK_KHR_dedicated_allocation", "VK_KHR_get_memory_requirements2")
+rendering_device/vulkan/extra_device_extensions.windows=PackedStringArray("VK_KHR_external_memory_win32", "VK_KHR_external_semaphore_win32", "VK_KHR_external_memory", "VK_KHR_external_semaphore", "VK_KHR_timeline_semaphore", "VK_KHR_dedicated_allocation", "VK_KHR_get_memory_requirements2")
+
+
 
 [xr]
 
