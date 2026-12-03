@@ -41,8 +41,8 @@ SCons is used for compiling this module. This is also the build mechanism for Go
 You must compile the `godot-cpp` submodule first by executing:
 
 	cd godot-cpp
-	scons platform=windows target=template_release generate_bindings=yes arch=x86_64
-	scons platform=windows target=template_debug arch=x86_64
+	scons platform=windows target=template_release generate_bindings=yes arch=x86_64 api_version=4.5
+	scons platform=windows target=template_debug arch=x86_64 api_version=4.5
 	cd ..
 
 You can then compile this extension by executing:
