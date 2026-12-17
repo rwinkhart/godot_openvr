@@ -4,4 +4,4 @@
 [submodule "godot-cpp"]
 	path = godot-cpp
 	url = https://github.com/godotengine/godot-cpp
-	branch = 4.2
+	branch = 10.0.1-stable
