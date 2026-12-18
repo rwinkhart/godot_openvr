@@ -185,6 +185,42 @@
 					},
 					"mode" : "button",
 					"path" : "/user/hand/right/input/y"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/bumper"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/left/input/bumper"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/bumper"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/right/input/bumper"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/menu"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/right/input/menu"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/view"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/left/input/view"
 				}
 			]
 		}

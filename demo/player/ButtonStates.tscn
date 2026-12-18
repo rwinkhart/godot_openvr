@@ -10,7 +10,7 @@ color = Color(1, 1, 1, 0.509804)
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 offset_right = 300.0
-offset_bottom = 392.0
+offset_bottom = 466.0
 
 [node name="PrimaryJoyX" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -187,4 +187,34 @@ layout_mode = 2
 text = "Y"
 
 [node name="Pressed" type="CheckBox" parent="VBoxContainer/Y"]
+layout_mode = 2
+
+[node name="Bumper" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/Bumper"]
+layout_mode = 2
+text = "Bumper"
+
+[node name="Pressed" type="CheckBox" parent="VBoxContainer/Bumper"]
+layout_mode = 2
+
+[node name="Menu" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/Menu"]
+layout_mode = 2
+text = "Menu"
+
+[node name="Pressed" type="CheckBox" parent="VBoxContainer/Menu"]
+layout_mode = 2
+
+[node name="View" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/View"]
+layout_mode = 2
+text = "View"
+
+[node name="Pressed" type="CheckBox" parent="VBoxContainer/View"]
 layout_mode = 2

@@ -107,6 +107,21 @@
 			"type" : "boolean"
 		},
 		{
+			"name" : "/actions/godot/in/bumper",
+			"requirement" : "optional",
+			"type" : "boolean"
+		},
+		{
+			"name" : "/actions/godot/in/menu",
+			"requirement" : "optional",
+			"type" : "boolean"
+		},
+		{
+			"name" : "/actions/godot/in/view",
+			"requirement" : "optional",
+			"type" : "boolean"
+		},
+		{
 			"name" : "/actions/godot/out/haptic",
 			"requirement" : "optional",
 			"type" : "vibration"
@@ -166,6 +181,9 @@
 			"/actions/godot/in/button_b" : "B Button",
 			"/actions/godot/in/button_x" : "X Button",
 			"/actions/godot/in/button_y" : "Y Button",
+			"/actions/godot/in/bumper" : "Bumper",
+			"/actions/godot/in/menu" : "Menu",
+			"/actions/godot/in/view" : "View",
 			"/actions/godot/in/grip_click" : "Grip",
 			"/actions/godot/in/trigger_click" : "Trigger",
 			"/actions/godot/in/aim" : "Aim pose",
