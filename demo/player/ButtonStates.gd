@@ -37,4 +37,7 @@ func _process(_delta):
 		$VBoxContainer/B/Pressed.button_pressed = controller.is_button_pressed("button_b")
 		$VBoxContainer/X/Pressed.button_pressed = controller.is_button_pressed("button_x")
 		$VBoxContainer/Y/Pressed.button_pressed = controller.is_button_pressed("button_y")
+		$VBoxContainer/Bumper/Pressed.button_pressed = controller.is_button_pressed("bumper")
+		$VBoxContainer/Menu/Pressed.button_pressed = controller.is_button_pressed("menu")
+		$VBoxContainer/View/Pressed.button_pressed = controller.is_button_pressed("view")
 		
