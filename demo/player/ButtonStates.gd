@@ -29,4 +29,12 @@ func _process(_delta):
 		$VBoxContainer/Grip/Pressed.button_pressed = controller.is_button_pressed("grip_click")
 		$VBoxContainer/AX/Pressed.button_pressed = controller.is_button_pressed("ax")
 		$VBoxContainer/BY/Pressed.button_pressed = controller.is_button_pressed("by")
+		$VBoxContainer/DpadUp/Pressed.button_pressed = controller.is_button_pressed("dpad_up")
+		$VBoxContainer/DpadDown/Pressed.button_pressed = controller.is_button_pressed("dpad_down")
+		$VBoxContainer/DpadLeft/Pressed.button_pressed = controller.is_button_pressed("dpad_left")
+		$VBoxContainer/DpadRight/Pressed.button_pressed = controller.is_button_pressed("dpad_right")
+		$VBoxContainer/A/Pressed.button_pressed = controller.is_button_pressed("button_a")
+		$VBoxContainer/B/Pressed.button_pressed = controller.is_button_pressed("button_b")
+		$VBoxContainer/X/Pressed.button_pressed = controller.is_button_pressed("button_x")
+		$VBoxContainer/Y/Pressed.button_pressed = controller.is_button_pressed("button_y")
 		
