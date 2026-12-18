@@ -15,7 +15,7 @@
 				{
 					"inputs" : {
 						"click" : {
-							"output" : "/actions/godot/in/trigger"
+							"output" : "/actions/godot/in/trigger_click"
 						}
 					},
 					"mode" : "button",
@@ -24,7 +24,7 @@
 				{
 					"inputs" : {
 						"click" : {
-							"output" : "/actions/godot/in/trigger"
+							"output" : "/actions/godot/in/trigger_click"
 						}
 					},
 					"mode" : "button",
@@ -33,7 +33,7 @@
 				{
 					"inputs" : {
 						"click" : {
-							"output" : "/actions/godot/in/grip"
+							"output" : "/actions/godot/in/grip_click"
 						}
 					},
 					"mode" : "button",
@@ -42,7 +42,7 @@
 				{
 					"inputs" : {
 						"click" : {
-							"output" : "/actions/godot/in/grip"
+							"output" : "/actions/godot/in/grip_click"
 						}
 					},
 					"mode" : "button",
@@ -51,7 +51,7 @@
 				{
 					"inputs" : {
 						"position" : {
-							"output" : "/actions/godot/in/analog"
+							"output" : "/actions/godot/in/primary"
 						}
 					},
 					"mode" : "trackpad",
@@ -60,7 +60,7 @@
 				{
 					"inputs" : {
 						"position" : {
-							"output" : "/actions/godot/in/analog"
+							"output" : "/actions/godot/in/primary"
 						}
 					},
 					"mode" : "trackpad",

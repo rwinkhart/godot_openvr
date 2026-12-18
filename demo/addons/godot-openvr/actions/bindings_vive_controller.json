@@ -69,7 +69,7 @@
 				{
 					"inputs" : {
 						"click" : {
-							"output" : "/actions/godot/in/grip"
+							"output" : "/actions/godot/in/grip_click"
 						}
 					},
 					"mode" : "button",
@@ -78,7 +78,7 @@
 				{
 					"inputs" : {
 						"click" : {
-							"output" : "/actions/godot/in/grip"
+							"output" : "/actions/godot/in/grip_click"
 						}
 					},
 					"mode" : "button",
@@ -87,10 +87,10 @@
 				{
 					"inputs" : {
 						"click" : {
-							"output" : "/actions/godot/in/trigger"
+							"output" : "/actions/godot/in/trigger_click"
 						},
 						"pull" : {
-							"output" : "/actions/godot/in/analog_trigger"
+							"output" : "/actions/godot/in/trigger_value"
 						}
 					},
 					"mode" : "trigger",
@@ -99,10 +99,10 @@
 				{
 					"inputs" : {
 						"click" : {
-							"output" : "/actions/godot/in/trigger"
+							"output" : "/actions/godot/in/trigger_click"
 						},
 						"pull" : {
-							"output" : "/actions/godot/in/analog_trigger"
+							"output" : "/actions/godot/in/trigger_value"
 						}
 					},
 					"mode" : "trigger",
@@ -111,7 +111,7 @@
 				{
 					"inputs" : {
 						"value" : {
-							"output" : "/actions/godot/in/analog_grip"
+							"output" : "/actions/godot/in/grip_value"
 						}
 					},
 					"mode" : "scalar_constant",
@@ -120,7 +120,7 @@
 				{
 					"inputs" : {
 						"value" : {
-							"output" : "/actions/godot/in/analog_grip"
+							"output" : "/actions/godot/in/grip_value"
 						}
 					},
 					"mode" : "scalar_constant",
