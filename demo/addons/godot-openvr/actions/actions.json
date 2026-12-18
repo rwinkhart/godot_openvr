@@ -67,6 +67,46 @@
 			"type" : "boolean"
 		},
 		{
+			"name" : "/actions/godot/in/dpad_up",
+			"requirement" : "optional",
+			"type" : "boolean"
+		},
+		{
+			"name" : "/actions/godot/in/dpad_down",
+			"requirement" : "optional",
+			"type" : "boolean"
+		},
+		{
+			"name" : "/actions/godot/in/dpad_left",
+			"requirement" : "optional",
+			"type" : "boolean"
+		},
+		{
+			"name" : "/actions/godot/in/dpad_right",
+			"requirement" : "optional",
+			"type" : "boolean"
+		},
+		{
+			"name" : "/actions/godot/in/button_a",
+			"requirement" : "optional",
+			"type" : "boolean"
+		},
+		{
+			"name" : "/actions/godot/in/button_b",
+			"requirement" : "optional",
+			"type" : "boolean"
+		},
+		{
+			"name" : "/actions/godot/in/button_x",
+			"requirement" : "optional",
+			"type" : "boolean"
+		},
+		{
+			"name" : "/actions/godot/in/button_y",
+			"requirement" : "optional",
+			"type" : "boolean"
+		},
+		{
 			"name" : "/actions/godot/out/haptic",
 			"requirement" : "optional",
 			"type" : "vibration"
@@ -99,6 +139,10 @@
 			"controller_type" : "holographic_controller"
 		},
 		{
+			"binding_url" : "bindings_frame_controller.json",
+			"controller_type" : "frame_controller"
+		},
+		{
 			"binding_url" : "bindings_generic.json",
 			"controller_type" : "generic"
 		}
@@ -114,6 +158,14 @@
 			"/actions/godot/in/analog_trigger" : "Analog Trigger",
 			"/actions/godot/in/button_ax" : "A/X Button",
 			"/actions/godot/in/button_by" : "B/Y Button",
+			"/actions/godot/in/dpad_up" : "Dpad Up",
+			"/actions/godot/in/dpad_down" : "Dpad Down",
+			"/actions/godot/in/dpad_left" : "Dpad Left",
+			"/actions/godot/in/dpad_right" : "Dpad Right",
+			"/actions/godot/in/button_a" : "A Button",
+			"/actions/godot/in/button_b" : "B Button",
+			"/actions/godot/in/button_x" : "X Button",
+			"/actions/godot/in/button_y" : "Y Button",
 			"/actions/godot/in/grip" : "Grip",
 			"/actions/godot/in/trigger" : "Trigger",
 			"/actions/godot/in/aim_pose" : "Aim pose",
