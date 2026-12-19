@@ -5,7 +5,18 @@ const ACTION_PREFIX := "/actions/godot/in/"
 var controller : XRController3D
 
 func set_controller(new_controller: XRController3D):
+	if controller and controller.button_pressed.is_connected(_on_button_pressed):
+		controller.button_pressed.disconnect(_on_button_pressed)
 	controller = new_controller
+	if controller and not controller.button_pressed.is_connected(_on_button_pressed):
+		controller.button_pressed.connect(_on_button_pressed)
+
+func _on_button_pressed(button_name: String):
+	match button_name:
+		"menu", ACTION_PREFIX + "menu":
+			print("Menu button pressed on ", controller.name)
+		"view", ACTION_PREFIX + "view":
+			print("View button pressed on ", controller.name)
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
