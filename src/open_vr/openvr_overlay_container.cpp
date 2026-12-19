@@ -1,10 +1,15 @@
 #include "openvr_overlay_container.h"
 
+#include <cmath>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/rendering_device.hpp>
 #include <godot_cpp/classes/rendering_server.hpp>
 #include <godot_cpp/classes/sub_viewport.hpp>
 #include <godot_cpp/classes/viewport_texture.hpp>
+#include <godot_cpp/classes/xr_pose.hpp>
+#include <godot_cpp/classes/xr_positional_tracker.hpp>
+#include <godot_cpp/classes/xr_server.hpp>
+#include <godot_cpp/classes/xr_tracker.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
@@ -16,6 +21,8 @@ void OpenVROverlayContainer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("is_overlay_visible"), &OpenVROverlayContainer::is_overlay_visible);
 	ClassDB::bind_method(D_METHOD("set_overlay_visible", "visible"), &OpenVROverlayContainer::set_overlay_visible);
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "overlay_visible"), "set_overlay_visible", "is_overlay_visible");
+
+	ClassDB::bind_method(D_METHOD("get_aim_hit_position", "tracker_name"), &OpenVROverlayContainer::get_aim_hit_position);
 
 	ClassDB::bind_method(D_METHOD("get_overlay_width_in_meters"), &OpenVROverlayContainer::get_overlay_width_in_meters);
 	ClassDB::bind_method(D_METHOD("set_overlay_width_in_meters", "width"), &OpenVROverlayContainer::set_overlay_width_in_meters);
@@ -99,6 +106,7 @@ OpenVROverlayContainer::OpenVROverlayContainer() {
 	overlay_sort_order = 0;
 	tracked_device_name = "";
 	overlay = 0;
+	overlay_transform_device_index = vr::k_unTrackedDeviceIndexInvalid;
 }
 
 OpenVROverlayContainer::~OpenVROverlayContainer() {
@@ -259,11 +267,24 @@ void OpenVROverlayContainer::draw_overlay(const Ref<Texture2D> &p_texture) {
 		UtilityFunctions::printerr(String("OpenVR could not set textute bounds for overlay: ") + String::num_int64(vrerr) + String(vr::VROverlay()->GetOverlayErrorNameFromEnum(vrerr)));
 		return;
 	}
+
 }
 
 void OpenVROverlayContainer::on_frame_post_draw() {
 	if (overlay == vr::k_ulOverlayHandleInvalid) {
 		return;
+	}
+
+	// The tracked device we position our overlay relative to may not have been
+	// available yet when the overlay was created, so retry once it shows up.
+	if (tracked_device_name != "" && ovr != nullptr) {
+		XRServer *server = XRServer::get_singleton();
+		if (server != nullptr) {
+			vr::TrackedDeviceIndex_t index = ovr->get_tracked_device_index(server->get_tracker(tracked_device_name));
+			if (index != vr::k_unTrackedDeviceIndexInvalid && index != overlay_transform_device_index) {
+				update_overlay_transform();
+			}
+		}
 	}
 
 	for (int i = 0; i < get_child_count(); i++) {
@@ -330,6 +351,173 @@ bool OpenVROverlayContainer::is_overlay_visible() {
 	return overlay_visible;
 }
 
+
+static vr::HmdMatrix34_t multiply_hmd_matrix(const vr::HmdMatrix34_t &p_a, const vr::HmdMatrix34_t &p_b) {
+	vr::HmdMatrix34_t result;
+	for (int i = 0; i < 3; i++) {
+		for (int j = 0; j < 3; j++) {
+			result.m[i][j] = p_a.m[i][0] * p_b.m[0][j] + p_a.m[i][1] * p_b.m[1][j] + p_a.m[i][2] * p_b.m[2][j];
+		}
+		result.m[i][3] = p_a.m[i][0] * p_b.m[0][3] + p_a.m[i][1] * p_b.m[1][3] + p_a.m[i][2] * p_b.m[2][3] + p_a.m[i][3];
+	}
+	return result;
+}
+
+bool OpenVROverlayContainer::get_overlay_transform_standing(Transform3D &r_transform) {
+	if (overlay == vr::k_ulOverlayHandleInvalid || ovr == nullptr || ovr->hmd == nullptr) {
+		return false;
+	}
+
+	vr::VROverlayTransformType transform_type = vr::VROverlayTransform_Invalid;
+	if (vr::VROverlay()->GetOverlayTransformType(overlay, &transform_type) != vr::VROverlayError_None) {
+		return false;
+	}
+
+	vr::HmdMatrix34_t matrix;
+	if (transform_type == vr::VROverlayTransform_TrackedDeviceRelative) {
+		vr::TrackedDeviceIndex_t device_index = vr::k_unTrackedDeviceIndexInvalid;
+		if (vr::VROverlay()->GetOverlayTransformTrackedDeviceRelative(overlay, &device_index, &matrix) != vr::VROverlayError_None) {
+			return false;
+		}
+		if (device_index >= vr::k_unMaxTrackedDeviceCount) {
+			return false;
+		}
+
+		vr::TrackedDevicePose_t poses[vr::k_unMaxTrackedDeviceCount];
+		ovr->hmd->GetDeviceToAbsoluteTrackingPose(vr::TrackingUniverseStanding, 0.0f, poses, vr::k_unMaxTrackedDeviceCount);
+		if (!poses[device_index].bPoseIsValid) {
+			return false;
+		}
+
+		matrix = multiply_hmd_matrix(poses[device_index].mDeviceToAbsoluteTracking, matrix);
+	} else if (transform_type == vr::VROverlayTransform_Absolute) {
+		vr::TrackingUniverseOrigin origin = vr::TrackingUniverseStanding;
+		if (vr::VROverlay()->GetOverlayTransformAbsolute(overlay, &origin, &matrix) != vr::VROverlayError_None) {
+			return false;
+		}
+
+		if (origin == vr::TrackingUniverseSeated) {
+			vr::HmdMatrix34_t seated_to_standing = ovr->hmd->GetSeatedZeroPoseToStandingAbsoluteTrackingPose();
+			matrix = multiply_hmd_matrix(seated_to_standing, matrix);
+		} else if (origin == vr::TrackingUniverseRawAndUncalibrated) {
+			vr::HmdMatrix34_t raw_to_standing = ovr->hmd->GetRawZeroPoseToStandingAbsoluteTrackingPose();
+			matrix = multiply_hmd_matrix(raw_to_standing, matrix);
+		}
+	} else {
+		return false;
+	}
+
+	r_transform = ovr->transform_from_matrix(&matrix, 1.0);
+	return true;
+}
+
+bool OpenVROverlayContainer::get_aim_ray(const StringName &p_tracker_name, Vector3 &r_origin, Vector3 &r_direction) {
+	if (overlay == vr::k_ulOverlayHandleInvalid) {
+		return false;
+	}
+
+	XRServer *server = XRServer::get_singleton();
+	if (server == nullptr) {
+		return false;
+	}
+
+	Ref<XRTracker> base_tracker = server->get_tracker(p_tracker_name);
+	XRPositionalTracker *tracker = Object::cast_to<XRPositionalTracker>(base_tracker.ptr());
+	if (tracker == nullptr) {
+		return false;
+	}
+
+	Ref<XRPose> pose = tracker->get_pose("aim");
+	if (pose.is_null() || !pose->get_has_tracking_data()) {
+		return false;
+	}
+
+	// Action poses are populated from OpenVR's standing tracking universe.
+	Transform3D transform = pose->get_transform();
+	r_origin = transform.origin;
+	r_direction = -transform.basis.get_column(2);
+	if (r_direction.length_squared() <= 0.0) {
+		return false;
+	}
+	r_direction.normalize();
+	return true;
+}
+
+bool OpenVROverlayContainer::compute_overlay_hit(const Vector3 &p_origin, const Vector3 &p_direction, Vector3 &r_hit, double &r_half_width, double &r_half_height, uint32_t &r_texture_width, uint32_t &r_texture_height) {
+	Transform3D overlay_transform;
+	if (!get_overlay_transform_standing(overlay_transform)) {
+		return false;
+	}
+
+	float width_in_meters = 0.0f;
+	if (vr::VROverlay()->GetOverlayWidthInMeters(overlay, &width_in_meters) != vr::VROverlayError_None || width_in_meters <= 0.0f) {
+		return false;
+	}
+
+	r_texture_width = 0;
+	r_texture_height = 0;
+	if (vr::VROverlay()->GetOverlayTextureSize(overlay, &r_texture_width, &r_texture_height) != vr::VROverlayError_None || r_texture_width == 0 || r_texture_height == 0) {
+		Size2 fallback_size = get_size();
+		r_texture_width = (uint32_t)fallback_size.width;
+		r_texture_height = (uint32_t)fallback_size.height;
+	}
+
+	double aspect = 1.0;
+	if (r_texture_width > 0 && r_texture_height > 0) {
+		aspect = (double)r_texture_height / (double)r_texture_width;
+	}
+
+	// Intersect the aim ray with the overlay quad in the overlay's local space.
+	// Testing both sides lets interaction work regardless of which way the
+	// overlay is facing relative to the controller.
+	Transform3D inverse = overlay_transform.affine_inverse();
+	Vector3 local_origin = inverse.xform(p_origin);
+	Vector3 local_direction = inverse.basis.xform(p_direction);
+	if (std::fabs(local_direction.z) < 1e-6) {
+		return false;
+	}
+
+	double distance = -local_origin.z / local_direction.z;
+	if (distance <= 0.0) {
+		return false;
+	}
+
+	r_hit = local_origin + local_direction * distance;
+	r_half_width = (double)width_in_meters * 0.5;
+	r_half_height = r_half_width * aspect;
+	return true;
+}
+
+
+Vector2 OpenVROverlayContainer::get_aim_hit_position(const StringName &p_tracker_name) {
+	Vector3 origin;
+	Vector3 direction;
+	if (!get_aim_ray(p_tracker_name, origin, direction)) {
+		return Vector2(-1.0, -1.0);
+	}
+
+	Vector3 hit;
+	double half_width = 0.0;
+	double half_height = 0.0;
+	uint32_t texture_width = 0;
+	uint32_t texture_height = 0;
+	if (!compute_overlay_hit(origin, direction, hit, half_width, half_height, texture_width, texture_height)) {
+		return Vector2(-1.0, -1.0);
+	}
+
+	if (std::fabs(hit.x) > half_width || std::fabs(hit.y) > half_height) {
+		return Vector2(-1.0, -1.0);
+	}
+	if (texture_width == 0 || texture_height == 0) {
+		return Vector2(-1.0, -1.0);
+	}
+
+	// The overlay's local +Y axis maps to the top of the texture.
+	double u = (double)hit.x / (2.0 * half_width) + 0.5;
+	double v = 0.5 - (double)hit.y / (2.0 * half_height);
+	return Vector2(u * (double)texture_width, v * (double)texture_height);
+}
+
 void OpenVROverlayContainer::set_overlay_visible(bool p_visible) {
 	overlay_visible = p_visible;
 
@@ -392,11 +580,11 @@ bool OpenVROverlayContainer::update_overlay_transform() {
 	double ws = server->get_world_scale();
 	vr::HmdMatrix34_t matrix;
 	vr::EVROverlayError vrerr;
+	vr::TrackedDeviceIndex_t index = vr::k_unTrackedDeviceIndexInvalid;
 
 	if (tracked_device_name != "") {
 		ovr->matrix_from_transform(&matrix, &tracked_device_relative_position, ws);
 
-		vr::TrackedDeviceIndex_t index = vr::k_unTrackedDeviceIndexInvalid;
 		if (tracked_device_name == "hmd") {
 			index = vr::k_unTrackedDeviceIndex_Hmd;
 		} else {
@@ -404,6 +592,7 @@ bool OpenVROverlayContainer::update_overlay_transform() {
 		}
 
 		if (index == vr::k_unTrackedDeviceIndexInvalid) {
+			overlay_transform_device_index = vr::k_unTrackedDeviceIndexInvalid;
 			Array arr;
 			arr.push_back(tracked_device_name);
 			UtilityFunctions::print(String("Could not track overlay relative to unknown device {0}").format(arr));
@@ -437,5 +626,6 @@ bool OpenVROverlayContainer::update_overlay_transform() {
 		return false;
 	}
 
+	overlay_transform_device_index = index;
 	return true;
 }
