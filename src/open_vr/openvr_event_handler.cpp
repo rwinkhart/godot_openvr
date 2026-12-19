@@ -88,20 +88,20 @@ void OpenVREventHandler::_bind_methods() {
 	// vr::EVREventType::VREvent_MouseMove
 	// vr::EVREventType::VREvent_MouseButtonDown
 	// vr::EVREventType::VREvent_MouseButtonUp
-	// vr::EVREventType::VREvent_FocusEnter
-	// vr::EVREventType::VREvent_FocusLeave
+	// vr::EVREventType::VREvent_MouseEnter
+	// vr::EVREventType::VREvent_MouseLeave
 	// vr::EVREventType::VREvent_ScrollDiscrete
 	// vr::EVREventType::VREvent_TouchPadMove
-	VREVENT_SIGNAL(vr::EVREventType::VREvent_OverlayFocusChanged, openvr_data::Overlay, header);
+	VREVENT_SIGNAL(vr::EVREventType::VREvent_OverlayMouseFocusChanged, openvr_data::Overlay, header);
 	VREVENT_SIGNAL(vr::EVREventType::VREvent_ReloadOverlays, openvr_data::Unknown, none);
 	// vr::EVREventType::VREvent_ScrollSmooth
 	// vr::EVREventType::VREvent_LockMousePosition
 	// vr::EVREventType::VREvent_UnlockMousePosition
 
-	VREVENT_SIGNAL(vr::EVREventType::VREvent_InputFocusCaptured, openvr_data::Process, header);
-	VREVENT_SIGNAL(vr::EVREventType::VREvent_InputFocusReleased, openvr_data::Process, header);
+	VREVENT_SIGNAL(vr::EVREventType::VREvent_VRInputFocusCaptured_DEPRECATED, openvr_data::Process, header);
+	VREVENT_SIGNAL(vr::EVREventType::VREvent_VRInputFocusReleased_DEPRECATED, openvr_data::Process, header);
 	VREVENT_SIGNAL(vr::EVREventType::VREvent_SceneApplicationChanged, openvr_data::Process, header);
-	VREVENT_SIGNAL(vr::EVREventType::VREvent_InputFocusChanged, openvr_data::Process, header);
+	VREVENT_SIGNAL(vr::EVREventType::VREvent_VRInputFocusChanged, openvr_data::Process, header);
 	VREVENT_SIGNAL(vr::EVREventType::VREvent_SceneApplicationUsingWrongGraphicsAdapter, openvr_data::Process, header);
 	VREVENT_SIGNAL(vr::EVREventType::VREvent_ActionBindingReloaded, openvr_data::Process, header);
 
@@ -130,7 +130,6 @@ void OpenVREventHandler::_bind_methods() {
 	VREVENT_SIGNAL(vr::EVREventType::VREvent_ScreenshotTriggered, openvr_data::Unknown, none);
 	// vr::EVREventType::VREvent_ImageFailed
 	VREVENT_SIGNAL(vr::EVREventType::VREvent_DashboardOverlayCreated, openvr_data::Unknown, none);
-	VREVENT_SIGNAL(vr::EVREventType::VREvent_SwitchGamepadFocus, openvr_data::Unknown, none);
 
 	// vr::EVREventType::VREvent_RequestScreenshot
 	VREVENT_SIGNAL(vr::EVREventType::VREvent_ScreenshotTaken, openvr_data::Screenshot, guess);
@@ -156,7 +155,7 @@ void OpenVREventHandler::_bind_methods() {
 	VREVENT_SIGNAL(vr::EVREventType::VREvent_DesktopMightBeVisible, openvr_data::None, guess); // A global state
 	VREVENT_SIGNAL(vr::EVREventType::VREvent_DesktopMightBeHidden, openvr_data::None, guess);
 
-	VREVENT_SIGNAL(vr::EVREventType::VREvent_MutualSteamCapabilitiesChanged, openvr_data::Unknown, none);
+	VREVENT_SIGNAL(vr::EVREventType::VREvent_CapabilitiesChanged, openvr_data::Unknown, none);
 	VREVENT_SIGNAL(vr::EVREventType::VREvent_OverlayCreated, openvr_data::Overlay, header);
 	VREVENT_SIGNAL(vr::EVREventType::VREvent_OverlayDestroyed, openvr_data::Overlay, header);
 
