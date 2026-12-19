@@ -1,0 +1,234 @@
+{
+	"action_manifest_version" : 0,
+	"alias_info" : {},
+	"bindings" : {
+		"/actions/godot" : {
+			"haptics" : [
+				{
+					"output" : "/actions/godot/out/haptic",
+					"path" : "/user/hand/left/output/haptic"
+				},
+				{
+					"output" : "/actions/godot/out/haptic",
+					"path" : "/user/hand/right/output/haptic"
+				}
+			],
+			"poses" : [
+				{
+					"output" : "/actions/godot/in/grip",
+					"path" : "/user/hand/left/pose/handgrip"
+				},
+				{
+					"output" : "/actions/godot/in/grip",
+					"path" : "/user/hand/right/pose/handgrip"
+				},
+				{
+					"output" : "/actions/godot/in/aim",
+					"path" : "/user/hand/left/pose/tip"
+				},
+				{
+					"output" : "/actions/godot/in/aim",
+					"path" : "/user/hand/right/pose/tip"
+				}
+			],
+			"skeleton" : [
+				{
+					"output" : "/actions/godot/in/left_hand",
+					"path" : "/user/hand/left/input/skeleton/left"
+				},
+				{
+					"output" : "/actions/godot/in/right_hand",
+					"path" : "/user/hand/right/input/skeleton/right"
+				}
+			],
+			"sources" : [
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/trigger_click"
+						},
+						"pull" : {
+							"output" : "/actions/godot/in/trigger_value"
+						}
+					},
+					"mode" : "trigger",
+					"path" : "/user/hand/left/input/trigger"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/trigger_click"
+						},
+						"pull" : {
+							"output" : "/actions/godot/in/trigger_value"
+						}
+					},
+					"mode" : "trigger",
+					"path" : "/user/hand/right/input/trigger"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/primary_click"
+						},
+						"position" : {
+							"output" : "/actions/godot/in/primary"
+						}
+					},
+					"mode" : "joystick",
+					"path" : "/user/hand/left/input/thumbstick"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/primary_click"
+						},
+						"position" : {
+							"output" : "/actions/godot/in/primary"
+						}
+					},
+					"mode" : "joystick",
+					"path" : "/user/hand/right/input/thumbstick"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/grip_click"
+						},
+						"pull" : {
+							"output" : "/actions/godot/in/grip_value"
+						}
+					},
+					"mode" : "trigger",
+					"path" : "/user/hand/left/input/grip"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/grip_click"
+						},
+						"pull" : {
+							"output" : "/actions/godot/in/grip_value"
+						}
+					},
+					"mode" : "trigger",
+					"path" : "/user/hand/right/input/grip"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/dpad_down"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/left/input/dpad_down"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/dpad_up"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/left/input/dpad_up"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/dpad_left"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/left/input/dpad_left"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/dpad_right"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/left/input/dpad_right"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/button_a"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/right/input/a"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/button_b"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/right/input/b"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/button_x"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/right/input/x"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/button_y"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/right/input/y"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/bumper"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/left/input/bumper"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/bumper"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/right/input/bumper"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/menu"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/right/input/menu"
+				},
+				{
+					"inputs" : {
+						"click" : {
+							"output" : "/actions/godot/in/view"
+						}
+					},
+					"mode" : "button",
+					"path" : "/user/hand/left/input/view"
+				}
+			]
+		}
+	},
+	"category" : "steamvr_input",
+	"controller_type" : "frame_controller",
+	"description" : "Bindings for the Godot OpenVR plugin for a Steam Frame controller",
+	"name" : "Godot bindings for a Steam Frame controller",
+	"options" : {},
+	"simulated_actions" : []
+}
