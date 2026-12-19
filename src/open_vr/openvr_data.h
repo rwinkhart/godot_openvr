@@ -166,6 +166,7 @@ private:
 	struct tracked_device {
 		Ref<XRPositionalTracker> tracker;
 		vr::VRInputValueHandle_t source_handle;
+		uint32_t device_index;
 	};
 
 	bool device_hands_are_available;

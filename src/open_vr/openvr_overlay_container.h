@@ -6,6 +6,7 @@
 #include <godot_cpp/classes/sub_viewport_container.hpp>
 #include <godot_cpp/templates/hash_set.hpp>
 #include <godot_cpp/variant/transform3d.hpp>
+#include <godot_cpp/variant/vector2.hpp>
 
 namespace godot {
 class OpenVROverlayContainer : public SubViewportContainer {
@@ -24,11 +25,15 @@ private:
 	String tracked_device_name;
 	Transform3D absolute_position; // Used when tracked_device == ""
 	Transform3D tracked_device_relative_position; // Used when tracked_device != ""
+	vr::TrackedDeviceIndex_t overlay_transform_device_index;
 
 	void on_frame_post_draw();
 	void draw_overlay(const Ref<Texture2D> &p_texture);
 
 	bool update_overlay_transform();
+	bool get_overlay_transform_standing(Transform3D &r_transform);
+	bool get_aim_ray(const StringName &p_tracker_name, Vector3 &r_origin, Vector3 &r_direction);
+	bool compute_overlay_hit(const Vector3 &p_origin, const Vector3 &p_direction, Vector3 &r_hit, double &r_half_width, double &r_half_height, uint32_t &r_texture_width, uint32_t &r_texture_height);
 
 protected:
 	static void _bind_methods();
@@ -47,6 +52,8 @@ public:
 
 	bool is_overlay_visible();
 	void set_overlay_visible(bool p_visible);
+
+	Vector2 get_aim_hit_position(const StringName &p_tracker_name);
 
 	int32_t get_overlay_sort_order();
 	void set_overlay_sort_order(int32_t p_sort_order);

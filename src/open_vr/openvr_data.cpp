@@ -282,6 +282,8 @@ bool openvr_data::initialise() {
 		/* reset some stuff */
 		for (int i = 0; i < vr::k_unMaxTrackedDeviceCount; i++) {
 			tracked_devices[i].tracker = Ref<XRPositionalTracker>();
+			tracked_devices[i].source_handle = vr::k_ulInvalidInputValueHandle;
+			tracked_devices[i].device_index = vr::k_unTrackedDeviceIndexInvalid;
 		}
 
 		device_hands_are_available = false;
@@ -535,6 +537,7 @@ void openvr_data::process() {
 		}
 	}
 
+
 	// update our play area data ?
 	update_play_area();
 
@@ -782,6 +785,10 @@ void openvr_data::remove_vrevent_handler(OpenVREventHandler *handler) {
 ////////////////////////////////////////////////////////////////
 // Interact with tracking info
 vr::TrackedDeviceIndex_t openvr_data::get_tracked_device_index(Ref<XRPositionalTracker> p_tracker) {
+	if (p_tracker.is_null()) {
+		return vr::k_unTrackedDeviceIndexInvalid;
+	}
+
 	for (uint32_t i = 0; i < vr::k_unMaxTrackedDeviceCount; i++) {
 		if (tracked_devices[i].tracker == p_tracker) {
 			return i;
@@ -1073,6 +1080,7 @@ void openvr_data::attach_device(uint32_t p_device_index) {
 					device->source_handle = vr::k_ulInvalidInputValueHandle;
 				}
 
+				device->device_index = p_device_index;
 				device->tracker = new_tracker;
 				xr_server->add_tracker(new_tracker);
 			}
@@ -1103,6 +1111,23 @@ void openvr_data::detach_device(uint32_t p_device_index) {
 	}
 }
 
+static bool action_origin_matches_device(vr::VRInputValueHandle_t p_origin, uint32_t p_device_index, vr::VRInputValueHandle_t p_source_handle) {
+	if (p_origin == vr::k_ulInvalidInputValueHandle) {
+		return false;
+	}
+
+	vr::InputOriginInfo_t info;
+	if (vr::VRInput()->GetOriginTrackedDeviceInfo(p_origin, &info, sizeof(info)) != vr::VRInputError_None) {
+		return false;
+	}
+
+	if (info.trackedDeviceIndex != vr::k_unTrackedDeviceIndexInvalid) {
+		return info.trackedDeviceIndex == p_device_index;
+	}
+
+	return info.devicePath == p_source_handle;
+}
+
 ////////////////////////////////////////////////////////////////
 // Called by our process loop to handle our fixed actions
 void openvr_data::process_device_actions(tracked_device *p_device, uint64_t p_msec) {
@@ -1122,6 +1147,15 @@ void openvr_data::process_device_actions(tracked_device *p_device, uint64_t p_ms
 			// TODO change vr::TrackingUniverseStanding to correct value
 			vr::InputPoseActionData_t data;
 			vr::EVRInputError err = vr::VRInput()->GetPoseActionDataForNextFrame(pose.handle, vr::TrackingUniverseStanding, &data, sizeof(vr::InputPoseActionData_t), p_device->source_handle);
+			if (err != vr::VRInputError_None || !data.bActive || !data.pose.bPoseIsValid) {
+				vr::InputPoseActionData_t unrestricted;
+				vr::EVRInputError uerr = vr::VRInput()->GetPoseActionDataForNextFrame(pose.handle, vr::TrackingUniverseStanding, &unrestricted, sizeof(vr::InputPoseActionData_t), vr::k_ulInvalidInputValueHandle);
+				if (uerr == vr::VRInputError_None && unrestricted.bActive && unrestricted.pose.bPoseIsValid && action_origin_matches_device(unrestricted.activeOrigin, p_device->device_index, p_device->source_handle)) {
+					data = unrestricted;
+					err = uerr;
+				}
+			}
+
 			if (err != vr::VRInputError_None) {
 				// No new status
 			} else if (!data.bActive) {
@@ -1147,14 +1181,30 @@ void openvr_data::process_device_actions(tracked_device *p_device, uint64_t p_ms
 				case IT_BOOL: {
 					vr::InputDigitalActionData_t action_data;
 					vr::EVRInputError err = vr::VRInput()->GetDigitalActionData(input.handle, &action_data, sizeof(action_data), p_device->source_handle);
+					bool pressed = (err == vr::VRInputError_None) && action_data.bActive && action_data.bState;
+					if (err != vr::VRInputError_None || !action_data.bActive) {
+						vr::InputDigitalActionData_t unrestricted;
+						vr::EVRInputError uerr = vr::VRInput()->GetDigitalActionData(input.handle, &unrestricted, sizeof(unrestricted), vr::k_ulInvalidInputValueHandle);
+						if (uerr == vr::VRInputError_None && unrestricted.bActive && action_origin_matches_device(unrestricted.activeOrigin, p_device->device_index, p_device->source_handle)) {
+							pressed = unrestricted.bState;
+							err = uerr;
+						}
+					}
 					if (err == vr::VRInputError_None) {
-						bool pressed = action_data.bActive && action_data.bState;
 						p_device->tracker->set_input(input.name, pressed);
 					}
 				} break;
 				case IT_FLOAT: {
 					vr::InputAnalogActionData_t analog_data;
 					vr::EVRInputError err = vr::VRInput()->GetAnalogActionData(input.handle, &analog_data, sizeof(analog_data), p_device->source_handle);
+					if (err != vr::VRInputError_None || !analog_data.bActive) {
+						vr::InputAnalogActionData_t unrestricted;
+						vr::EVRInputError uerr = vr::VRInput()->GetAnalogActionData(input.handle, &unrestricted, sizeof(unrestricted), vr::k_ulInvalidInputValueHandle);
+						if (uerr == vr::VRInputError_None && unrestricted.bActive && action_origin_matches_device(unrestricted.activeOrigin, p_device->device_index, p_device->source_handle)) {
+							analog_data = unrestricted;
+							err = uerr;
+						}
+					}
 					if (err == vr::VRInputError_None) {
 						if (analog_data.bActive) {
 							p_device->tracker->set_input(input.name, analog_data.x);
@@ -1164,6 +1214,14 @@ void openvr_data::process_device_actions(tracked_device *p_device, uint64_t p_ms
 				case IT_VECTOR2: {
 					vr::InputAnalogActionData_t analog_data;
 					vr::EVRInputError err = vr::VRInput()->GetAnalogActionData(input.handle, &analog_data, sizeof(analog_data), p_device->source_handle);
+					if (err != vr::VRInputError_None || !analog_data.bActive) {
+						vr::InputAnalogActionData_t unrestricted;
+						vr::EVRInputError uerr = vr::VRInput()->GetAnalogActionData(input.handle, &unrestricted, sizeof(unrestricted), vr::k_ulInvalidInputValueHandle);
+						if (uerr == vr::VRInputError_None && unrestricted.bActive && action_origin_matches_device(unrestricted.activeOrigin, p_device->device_index, p_device->source_handle)) {
+							analog_data = unrestricted;
+							err = uerr;
+						}
+					}
 					if (err == vr::VRInputError_None) {
 						if (analog_data.bActive) {
 							Vector2 value(analog_data.x, analog_data.y);
