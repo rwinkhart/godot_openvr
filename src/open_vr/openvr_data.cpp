@@ -1048,7 +1048,7 @@ void openvr_data::attach_device(uint32_t p_device_index) {
 
 			XRServer *xr_server = XRServer::get_singleton();
 			if (xr_server != nullptr) {
-				Ref<XRPositionalTracker> new_tracker;
+				Ref<XRControllerTracker> new_tracker;
 				new_tracker.instantiate();
 				new_tracker->set_tracker_type(XRServer::TRACKER_CONTROLLER);
 				new_tracker->set_tracker_desc(device_name);

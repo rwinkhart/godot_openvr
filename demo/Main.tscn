@@ -32,7 +32,7 @@ subdivide_depth = 10
 size = Vector3(1000, 2, 1000)
 
 [sub_resource type="QuadMesh" id="QuadMesh_button_window"]
-size = Vector2(0.45, 0.7)
+size = Vector2(0.45, 0.786)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
@@ -111,13 +111,13 @@ mesh = SubResource("QuadMesh_button_window")
 
 [node name="Viewport" type="SubViewport" parent="ButtonPanelLeft"]
 disable_3d = true
-size = Vector2i(300, 466)
+size = Vector2i(300, 524)
 render_target_update_mode = 4
 
 [node name="ButtonStates" parent="ButtonPanelLeft/Viewport" instance=ExtResource("12_button")]
 
 [node name="Title" type="Label3D" parent="ButtonPanelLeft"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
 pixel_size = 0.001
 billboard = 0
 text = "Left"
@@ -132,13 +132,13 @@ mesh = SubResource("QuadMesh_button_window")
 
 [node name="Viewport" type="SubViewport" parent="ButtonPanelRight"]
 disable_3d = true
-size = Vector2i(300, 466)
+size = Vector2i(300, 524)
 render_target_update_mode = 4
 
 [node name="ButtonStates" parent="ButtonPanelRight/Viewport" instance=ExtResource("12_button")]
 
 [node name="Title" type="Label3D" parent="ButtonPanelRight"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
 pixel_size = 0.001
 billboard = 0
 text = "Right"
