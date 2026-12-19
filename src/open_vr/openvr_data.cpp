@@ -399,7 +399,7 @@ void openvr_data::_handle_event(Node *source, vr::VREvent_t event) {
 			break;
 		case Chaperone:
 			data["m_nCurrentUniverse"] = event.data.chaperone.m_nCurrentUniverse;
-			data["m_nPreviousUniverse"] = event.data.chaperone.m_nPreviousUniverse;
+			data["m_nPreviousUniverse_deprecated"] = event.data.chaperone.m_nPreviousUniverse_deprecated;
 			break;
 		case PerformanceTest:
 			data["m_nFidelityLevel"] = event.data.performanceTest.m_nFidelityLevel;
