@@ -1,7 +1,9 @@
 extends Node3D
 
-@onready var _button_panel_screen: MeshInstance3D = $ButtonPanel/Screen
-@onready var _button_panel_viewport: SubViewport = $ButtonPanel/Viewport
+@onready var _left_button_panel_screen: MeshInstance3D = $ButtonPanelLeft/Screen
+@onready var _left_button_panel_viewport: SubViewport = $ButtonPanelLeft/Viewport
+@onready var _right_button_panel_screen: MeshInstance3D = $ButtonPanelRight/Screen
+@onready var _right_button_panel_viewport: SubViewport = $ButtonPanelRight/Viewport
 
 func _process(_delta):
 	# Test for escape to close application, space to reset our reference frame
@@ -14,16 +16,17 @@ func _process(_delta):
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	OpenVRInterface.start_xr()
-	_setup_button_panel()
+	_setup_button_panel(_left_button_panel_screen, _left_button_panel_viewport, $OVRFirstPerson/Left_Hand)
+	_setup_button_panel(_right_button_panel_screen, _right_button_panel_viewport, $OVRFirstPerson/Right_Hand)
 
-func _setup_button_panel():
+func _setup_button_panel(screen: MeshInstance3D, viewport: SubViewport, controller: XRController3D):
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.albedo_texture = _button_panel_viewport.get_texture()
-	_button_panel_screen.material_override = material
+	material.albedo_texture = viewport.get_texture()
+	screen.material_override = material
 
-	_button_panel_viewport.get_node("ButtonStates").set_controller($OVRFirstPerson/Right_Hand)
+	viewport.get_node("ButtonStates").set_controller(controller)
 
 func _on_Right_Hand_action_pressed(action):
 	print("Action pressed " + action)
