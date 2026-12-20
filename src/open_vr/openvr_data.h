@@ -128,6 +128,7 @@ private:
 		vr::VRActionSetHandle_t handle;
 		godot::String name;
 		bool is_active;
+		int32_t priority;
 	};
 
 	std::vector<action_set> action_sets;
@@ -227,7 +228,7 @@ public:
 	////////////////////////////////////////////////////////////////
 	// interact with openvr
 
-	bool is_initialised();
+	bool is_initialised() const;
 	bool initialise();
 	void process();
 
@@ -262,6 +263,12 @@ public:
 	const godot::Vector3 *get_play_area() const;
 
 	////////////////////////////////////////////////////////////////
+	// settings
+
+	Variant get_setting(const godot::String p_section, const godot::String p_key, const Variant &p_default) const;
+	bool set_setting(const godot::String p_section, const godot::String p_key, const Variant &p_value);
+
+	////////////////////////////////////////////////////////////////
 	// action manifests and sets
 
 	bool set_action_manifest_path(const godot::String p_path);
@@ -269,6 +276,7 @@ public:
 	int register_action_set(const godot::String p_action_set);
 	void set_action_set_active(const godot::String p_action_set, bool p_is_active);
 	bool is_action_set_active(const godot::String p_action_set) const;
+	void set_action_set_priority(const godot::String p_action_set, int32_t p_priority);
 
 	void add_input_action(const char *p_action, const char *p_path, const InputType p_type);
 	void remove_input_action(const char *p_action);
