@@ -42,6 +42,9 @@ public:
 	bool is_action_set_active(const String p_action_set) const;
 	void set_action_set_priority(const String p_action_set, int32_t p_priority);
 
+	Variant get_setting(const String p_section, const String p_key, const Variant &p_default) const;
+	bool set_setting(const String p_section, const String p_key, const Variant &p_value);
+
 	bool play_area_available() const;
 	PackedVector3Array get_play_area() const;
 

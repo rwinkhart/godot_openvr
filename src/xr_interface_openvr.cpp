@@ -25,6 +25,8 @@ void XRInterfaceOpenVR::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_action_set_active"), &XRInterfaceOpenVR::set_action_set_active);
 	ClassDB::bind_method(D_METHOD("is_action_set_active"), &XRInterfaceOpenVR::is_action_set_active);
 	ClassDB::bind_method(D_METHOD("set_action_set_priority", "action_set", "priority"), &XRInterfaceOpenVR::set_action_set_priority);
+	ClassDB::bind_method(D_METHOD("get_setting", "section", "key", "default"), &XRInterfaceOpenVR::get_setting);
+	ClassDB::bind_method(D_METHOD("set_setting", "section", "key", "value"), &XRInterfaceOpenVR::set_setting);
 
 	ClassDB::bind_method(D_METHOD("play_area_available"), &XRInterfaceOpenVR::play_area_available);
 	ClassDB::bind_method(D_METHOD("get_play_area"), &XRInterfaceOpenVR::get_play_area);
@@ -96,6 +98,22 @@ void XRInterfaceOpenVR::set_action_set_priority(const String p_action_set, int32
 	if (ovr != nullptr) {
 		ovr->set_action_set_priority(p_action_set, p_priority);
 	}
+}
+
+Variant XRInterfaceOpenVR::get_setting(const String p_section, const String p_key, const Variant &p_default) const {
+	if (ovr == nullptr) {
+		return p_default;
+	}
+
+	return ovr->get_setting(p_section, p_key, p_default);
+}
+
+bool XRInterfaceOpenVR::set_setting(const String p_section, const String p_key, const Variant &p_value) {
+	if (ovr == nullptr) {
+		return false;
+	}
+
+	return ovr->set_setting(p_section, p_key, p_value);
 }
 
 bool XRInterfaceOpenVR::play_area_available() const {

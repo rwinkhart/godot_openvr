@@ -226,7 +226,7 @@ public:
 	////////////////////////////////////////////////////////////////
 	// interact with openvr
 
-	bool is_initialised();
+	bool is_initialised() const;
 	bool initialise();
 	void process();
 
@@ -259,6 +259,12 @@ public:
 
 	bool play_area_available() const;
 	const godot::Vector3 *get_play_area() const;
+
+	////////////////////////////////////////////////////////////////
+	// settings
+
+	Variant get_setting(const godot::String p_section, const godot::String p_key, const Variant &p_default) const;
+	bool set_setting(const godot::String p_section, const godot::String p_key, const Variant &p_value);
 
 	////////////////////////////////////////////////////////////////
 	// action manifests and sets

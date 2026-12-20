@@ -125,7 +125,7 @@ void openvr_data::register_event_signal(uint32_t p_event_id, OpenVREventDataType
 	openvr_data::event_signals.insert(p_event_id, { p_type, p_signal_name });
 }
 
-bool openvr_data::is_initialised() {
+bool openvr_data::is_initialised() const {
 	return hmd != nullptr;
 }
 
@@ -854,6 +854,75 @@ void openvr_data::set_action_set_priority(const String p_action_set, int32_t p_p
 			break;
 		}
 	}
+}
+
+Variant openvr_data::get_setting(const String p_section, const String p_key, const Variant &p_default) const {
+	if (!is_initialised()) {
+		return p_default;
+	}
+
+	vr::EVRSettingsError err = vr::VRSettingsError_None;
+	Variant value = p_default;
+	switch (p_default.get_type()) {
+		case Variant::BOOL:
+			value = vr::VRSettings()->GetBool(p_section.utf8().get_data(), p_key.utf8().get_data(), &err);
+			break;
+		case Variant::INT:
+			value = (int64_t)vr::VRSettings()->GetInt32(p_section.utf8().get_data(), p_key.utf8().get_data(), &err);
+			break;
+		case Variant::FLOAT:
+			value = (double)vr::VRSettings()->GetFloat(p_section.utf8().get_data(), p_key.utf8().get_data(), &err);
+			break;
+		case Variant::STRING: {
+			char buffer[4096];
+			vr::VRSettings()->GetString(p_section.utf8().get_data(), p_key.utf8().get_data(), buffer, (uint32_t)sizeof(buffer), &err);
+			if (err == vr::VRSettingsError_None) {
+				value = String(buffer);
+			}
+			break;
+		}
+		default:
+			return p_default;
+	}
+
+	return err == vr::VRSettingsError_None ? value : p_default;
+}
+
+bool openvr_data::set_setting(const String p_section, const String p_key, const Variant &p_value) {
+	if (!is_initialised()) {
+		return false;
+	}
+
+	vr::EVRSettingsError err = vr::VRSettingsError_None;
+	switch (p_value.get_type()) {
+		case Variant::BOOL:
+			vr::VRSettings()->SetBool(p_section.utf8().get_data(), p_key.utf8().get_data(), (bool)p_value, &err);
+			break;
+		case Variant::INT:
+			vr::VRSettings()->SetInt32(p_section.utf8().get_data(), p_key.utf8().get_data(), (int32_t)(int64_t)p_value, &err);
+			break;
+		case Variant::FLOAT:
+			vr::VRSettings()->SetFloat(p_section.utf8().get_data(), p_key.utf8().get_data(), (float)(double)p_value, &err);
+			break;
+		case Variant::STRING: {
+			String value = p_value;
+			vr::VRSettings()->SetString(p_section.utf8().get_data(), p_key.utf8().get_data(), value.utf8().get_data(), &err);
+			break;
+		}
+		default:
+			return false;
+	}
+
+	if (err != vr::VRSettingsError_None) {
+		Array arr;
+		arr.push_back(p_section);
+		arr.push_back(p_key);
+		arr.push_back(String(vr::VRSettings()->GetSettingsErrorNameFromEnum(err)));
+		UtilityFunctions::print(String("Failed to update OpenVR setting {0}/{1}, error: {2}").format(arr));
+		return false;
+	}
+
+	return true;
 }
 
 void openvr_data::add_input_action(const char *p_action, const char *p_path, const InputType p_type) {
