@@ -547,6 +547,7 @@ void openvr_data::process() {
 
 			// TODO: Support action sets tied to specific devices.
 			action_set.ulRestrictedToDevice = vr::k_ulInvalidInputValueHandle;
+			action_set.nPriority = action_sets[i].priority;
 
 			active_action_sets.push_back(action_set);
 		}
@@ -810,6 +811,7 @@ int openvr_data::register_action_set(const String p_action_set) {
 		set.name = p_action_set;
 		set.handle = vr::k_ulInvalidActionSetHandle;
 		set.is_active = false;
+		set.priority = 0;
 		action_sets.push_back(set);
 	}
 
@@ -843,6 +845,15 @@ bool openvr_data::is_action_set_active(const String p_action_set) const {
 	}
 
 	return false;
+}
+
+void openvr_data::set_action_set_priority(const String p_action_set, int32_t p_priority) {
+	for (int i = 0; i < action_sets.size(); i++) {
+		if (action_sets[i].name == p_action_set) {
+			action_sets[i].priority = p_priority;
+			break;
+		}
+	}
 }
 
 void openvr_data::add_input_action(const char *p_action, const char *p_path, const InputType p_type) {
